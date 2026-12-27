@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIGHT!!!</title>
+    <style>
+        body { height: 100vh; width: 100vw; font-family: arial; color: balck; background-color: white; overflow: hidden; margin: 0; padding: 0px; }
+        canvas { border: 1px solid black; width: 100vw; height: 100vh; image-rendering: crisp-edges; }
+        #debug {
+            position: fixed;
+            z-index: 99;
+            top: 10px;
+            left: 10px;
+            display: none;
+        }
+
+        #redOut {
+            accent-color: red;
+            position: fixed;
+            z-index: 99;
+            top: 10px;
+            right: 10px;
+        }
+
+        #redCool {
+            accent-color: black;
+            position: fixed;
+            top: 0px;
+            right: 10px;
+        }
+
+        #redOut::after {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            content: attr(value);
+            margin-top: 10px;
+            font-family: monospace;
+            color: black;
+            text-align: right;
+        }
+        
+        #blueOut {
+            accent-color: blue;
+            position: fixed;
+            z-index: 99;
+            top: 10px;
+            left: 10px;
+        }
+
+        #blueCool {
+            accent-color: black;
+            position: fixed;
+            top: 0px;
+            left: 10px;
+        }
+
+        #blueOut::after {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            content: attr(value);
+            margin-top: 10px;
+            font-family: monospace;
+            color: black;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <span id="debug"></span>
+    <progress value="25" max="25" min="0" id="redOut"></progress> <progress value="0" max="160" min="0" id="redCool"></progress>
+    <progress value="25" max="25" min="0" id="blueOut"></progress> <progress value="0" max="160" min="0" id="blueCool"></progress>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        /** @type CanvasRenderingContext2D */
+        const ctx = canvas.getContext('2d');
+
+        const output = document.getElementById('debug');
+        
+        const redOut = document.getElementById('redOut');
+        const blueOut = document.getElementById('blueOut');
+
+        const redCool = document.getElementById('redCool');
+        const blueCool = document.getElementById('blueCool');
+
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingQuality = 'high';
+
+        const players = {
+            "red": {
+                x: canvas.width/1.5,
+                y: canvas.height/1.5,
+                hp: 25,
+                cooldown: 0,
+                falling: true,
+                sprites: 'sprites/red.png',
+                moving: false,
+                frame: 1,
+                sword: false,
+                diraction: 'n',
+                fireball: 0,
+            }, "blue": {
+                x: 0,
+                y: canvas.height/1.5,
+                hp: 25,
+                cooldown: 0,
+                falling: true,
+                sprites: 'sprites/blue.png',
+                moving: false,
+                frame: 1,
+                sword: false,
+                diraction: 'n',
+                fireball: 0,
+            },
+        };
+
+        const assets = new Image();
+        assets.src = 'sprites/assets.png';
+
+        let fireballs = [];
+        let pressedKeys = new Set();
+        let sworded = [false,false];
+        let debug = [false,false];
+        let contin = true;
+
+        let combos = [];
+
+        const framePos = {
+            "1": [0,0],
+            "2": [16,0],
+            "3": [32,0],
+            "4": [48,0],
+            "5": [0,16],
+            "6": [16,16],
+            "7": [32,16],
+            "8": [48,16],
+        };
+
+        function tick() {
+            if(players.red.hp <= 0) {
+                end({win:'blue',lose:'red'});
+            } else if(players.blue.hp <= 0) {
+                end({win:'red',lose:'blue'});
+            }
+
+            function processKeys() {
+                const red = players.red;
+                const blue = players.blue;
+
+                if(pressedKeys.has('ArrowRight')) {
+                    let amount = red.falling === true ? 1 : 5;
+                    red.x += amount;
+                    red.moving = 'r';
+                } else if(pressedKeys.has('ArrowLeft')) {
+                    let amount = red.falling === true ? 1 : 5;
+                    red.x += -amount;
+                    red.moving = 'l';
+                } else if(pressedKeys.has('ArrowUp') && red.falling === false) {
+                    red.falling = 25;
+                    console.log('red jumped');
+                } else if(pressedKeys.has('ArrowDown') && red.cooldown === 0) {
+                    if(sworded[0] === false) {
+                        red.sword = red.sword === false ? true : false;
+                        sworded[0] = true;
+                    }
+                } else {
+                    red.moving = false;
+                }
+
+                if(pressedKeys.has('KeyD')) {
+                    let amount = blue.falling === true ? 1 : 5;
+                    blue.x += amount;
+                    blue.moving = 'r';
+                } else if(pressedKeys.has('KeyA')) {
+                    let amount = blue.falling === true ? 1 : 5;
+                    blue.x += -amount;
+                    blue.moving = 'l';
+                } else if(pressedKeys.has('KeyW') && blue.falling === false) {
+                    blue.falling = 25;
+                    console.log('blue jumped');
+                } else if(pressedKeys.has('KeyS') && blue.cooldown === 0) {
+                    if(sworded[1] === false) {
+                        blue.sword = blue.sword === false ? true : false;
+                        sworded[1] = true;
+                    }
+                } else {
+                    blue.moving = false;
+                }
+
+                if(pressedKeys.has('KeyT') && debug[1] === false) {
+                    debug[1] = true;
+                    if(debug[0] === true) {
+                        debug[0] = false;
+
+                        players.red.sprites = 'sprites/red.png';
+                        players.blue.sprites = 'sprites/blue.png';
+                        assets.src = 'sprites/assets.png'
+                    } else {
+                        debug[0] = true;
+
+                        players.red.sprites = 'sprites/red_debug.png';
+                        players.blue.sprites = 'sprites/blue_debug.png';
+                        assets.src = 'sprites/assets_debug.png'
+                    }
+                }
+            }
+
+            processKeys();
+
+            for(p in players) {
+                let player = p === 'red' ? players.red : players.blue;
+                let oponent = p === 'red' ? players.blue : players.red;
+
+                if(player.cooldown > 0) {
+                    player.cooldown--;
+                }
+
+                if(player.falling === true) {
+                    if(player.y < canvas.height-100) {
+                        player.y += 5;
+                    } else {
+                        player.falling = false;
+                    }
+                } else if(typeof player.falling === "number" && player.falling > 0) {
+                        player.falling--;
+                        player.y -= 5;
+                } else if(player.falling === 0) {
+                    player.falling = true;
+                }
+                
+                if(distance([player.x,player.y],[oponent.x,oponent.y]) < 90) {
+                    if(player.sword === true && oponent.y === player.y && player.moving !== false) {
+                        oponent.hp -= 5;
+                        player.sword = false;
+                        player.cooldown = 160;
+                    }
+                }
+
+                for(f in fireballs) {
+                    let fire = fireballs[f];
+                    if(distance([fire.x,fire.y],[player.x+50,player.y]) <= 50) {
+                        player.hp -= 10;
+                        delFire(f,'Hitted');
+                    }
+                }
+
+                if(player.x > canvas.width+100) {
+                    player.x = -100;
+                } else if(player.x <= -101) {
+                    player.x = canvas.width+99;
+                }
+
+                output.innerText = `${distance([player.x+50,player.y+50],[oponent.x+50,oponent.y+50]).toFixed(2)} r: ${players.red.hp}|${players.red.cooldown}, b: ${players.blue.hp}|${players.blue.cooldown}`;
+            }
+
+            function delFire(index,reason) {
+                if(reason) {
+                    console.log('deleted fireball ',reason)
+                } else {
+                    console.log('deleted fireball');
+                }
+                fireballs.splice(index,1);
+            }
+
+            for(f in fireballs) {
+                let fire = fireballs[f];
+                if(fire.direction === 'up') {
+                    fire.y -= fire.speed;
+                } else if(fire.direction === 'down') {
+                    fire.y += fire.speed;
+                } else if(fire.direction === 'left') {
+                    fire.x -= fire.speed;
+                } else if(fire.direction === 'right') {
+                    fire.x += fire.speed;
+                }
+
+                if(fire.x >= canvas.width+50 || fire.x <= -50 || fire.y >= canvas.height+50 || fire.y <= -50) {
+                    delFire(f,'out of world');
+                }
+            };
+
+            redOut.value = players.red.hp;
+            blueOut.value = players.blue.hp;
+
+            redCool.value = players.red.cooldown;
+            blueCool.value = players.blue.cooldown;
+
+            if(contin === true) {
+                draw();
+                requestAnimationFrame(tick);
+            }
+        }
+
+        function distance(a, b) {
+			return Math.hypot(a[0] - b[0], a[1] - b[1]);
+		}
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(assets,16,0,48,32,0,0,canvas.width,canvas.height);
+            for(p in players) {
+                let player = players[p];
+
+                if(player.moving === 'r') {
+                    if(player.sword === false) {
+                        player.frame = 6;
+                    } else {
+                        player.frame = 8;
+                    }
+                } else if(player.moving === 'l') {
+                    if(player.sword === false) {
+                        player.frame = 2;
+                    } else {
+                        player.frame = 4;
+                    }
+                } else if(player.moving === false) {
+                    if(player.sword === false) {
+                        player.frame = 1;
+                    } else {
+                        player.frame = 3;
+                    }
+                }
+
+                if(typeof player.falling === "number") {
+                    if(player.sword === false) {
+                        player.frame = 5;
+                    } else {
+                        player.frame = 7;
+                    }
+                }
+
+                const img = new Image();
+                img.src = player.sprites;
+                ctx.drawImage(img,framePos[player.frame.toString()][0],framePos[player.frame.toString()][1],16,16,player.x,player.y,100,100);
+            }
+
+            for(f in fireballs) {
+                let fire = fireballs[f];
+
+                let rot = 0;
+
+                if(fire.direction === 'up') {
+                    rot = 0;
+                } else if(fire.direction === 'down') {
+                    rot = 180;
+                } else if(fire.direction === 'left') {
+                    rot = -90;
+                } else if(fire.direction === 'right') {
+                    rot = 90;
+                }
+
+                ctx.save();
+                    ctx.translate(fire.x,fire.y);
+                    ctx.rotate((rot * Math.PI) / 180);
+                    ctx.drawImage(assets,0,0,16,32,0,0,25,50);
+                ctx.restore();
+            };
+        }
+
+        window.addEventListener('keydown', (e) => {
+            pressedKeys.add(e.code);
+            combos.push(e.code);
+            if(combos.length > 3) {
+                combos.shift();
+            }
+
+            if(combos[0] === 'KeyE' && combos[1] === 'KeyN' && combos[2] === 'KeyD') {
+                destroy();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            pressedKeys.delete(e.code);
+
+            if(e.code === 'KeyS') {
+                sworded[1] = false;
+            } else if(e.code === 'ArrowDown') {
+                sworded[0] = false;
+            } else if(e.code === 'KeyT') {
+                debug[1] = false;
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            pressedKeys.clear();
+            sworded[0] = false;
+            sworded[1] = false;
+            debug[0] = false;
+            debug[1] = false;
+        });
+
+        function destroy() {
+            setInterval(() => {
+                for(let x = 0; x <= canvas.width; x += 10) {
+                    fireballs.push({x: x, y: -5, speed: 2, direction: 'down'});
+                }
+            },5000)
+        }
+
+        function end(result) {
+            contin = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(assets,16,0,48,32,0,0,canvas.width,canvas.height);
+
+            ctx.fillStyle = 'black';
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'italic 75px Arial';
+
+            ctx.fillText(`GAME OVER`,canvas.width/2,50);
+
+            ctx.font = 'bold 50px monospace';
+
+            ctx.fillStyle = result.win;
+            ctx.strokeStyle = 'black';
+
+            ctx.lineWidth = 2.5;
+
+            ctx.fillText(`Winner: ${result.win}`,canvas.width/2, 100);
+            ctx.strokeText(`Winner: ${result.win}`,canvas.width/2, 100);
+
+            ctx.font = 'bold 35px monospace';
+
+            ctx.fillStyle = result.lose;
+
+            ctx.fillText(`Loser: ${result.lose}`,canvas.width/2, 140);
+            ctx.strokeText(`Loser: ${result.lose}`,canvas.width/2, 140);
+        }
+
+        tick();
+    </script>
+</body>
+</html>
