@@ -29,3 +29,25 @@ A small duo player game with 2 little figures (blue and red), each 25 health poi
   - Made by my self in [`LibreSprites`](libresprite.github.io)
 - Programmed
   - Without AI, by my self in [`VS Code`](https://code.visualstudio.com/)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+When you press (in Game) `E`, `N` and `D` directly after each other, you will trigger a little event)
