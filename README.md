@@ -1,2 +1,25 @@
 # Multi-Fight
 A small duo player game with 2 little figures (blue and red), each 25 health points, last one standing wins
+---
+## Controlls
+### Blue Player
+- `W` to Jump
+- `A` to go left
+- `D` to go right
+- `S` to pull out your sword/dagger
+### Red Player
+- `Arrow Up` to Jump
+- `Arrow Left` to go left
+- `Arrow Right` to go right
+- `Arrow Down` to pull out your sword/dagger
+
+### Displays
+- on the left upper corner you will find a blue bar and a number under it, this is the healt of the blue player
+- on the right upper corner there is a red bar, as well with a number under it also to represent the health of the red player
+
+- Over each colored-bar is a empty bar to show the current "Cooldown" before the player can use the dagger again
+
+- As soon as someone has no Health Points anymore, the game ends
+
+## For developers
+- When you press the `T` Key you will be shown the hitboxes of the players and other objects with collision
