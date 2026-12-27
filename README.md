@@ -1,7 +1,8 @@
 # Multi-Fight
 A small duo player game with 2 little figures (blue and red), each 25 health points, last one standing wins
-play now on [https://taminodev.github.io/Multi-Fight/](https://taminodev.github.io/Multi-Fight/)
 ---
+play now on [https://taminodev.github.io/Multi-Fight/](https://taminodev.github.io/Multi-Fight/)
+
 ## Controlls
 ### Blue Player
 - `W` to Jump
