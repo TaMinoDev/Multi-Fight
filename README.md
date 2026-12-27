@@ -23,3 +23,9 @@ A small duo player game with 2 little figures (blue and red), each 25 health poi
 
 ## For developers
 - When you press the `T` Key you will be shown the hitboxes of the players and other objects with collision
+
+## Used & Sources
+- Pixel art and design
+  - Made by my self in [`LibreSprites`](libresprite.github.io)
+- Programmed
+  - Without AI, by my self in [`VS Code`](https://code.visualstudio.com/)
