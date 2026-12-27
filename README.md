@@ -3,6 +3,8 @@ A small duo player game with 2 little figures (blue and red), each 25 health poi
 ---
 play now on [https://taminodev.github.io/Multi-Fight/](https://taminodev.github.io/Multi-Fight/)
 
+![Picture of the Multifight Interface](multi-fight.png)
+
 ## Controlls
 ### Blue Player
 - `W` to Jump
