@@ -66,6 +66,68 @@
             color: black;
             text-align: left;
         }
+
+        .wBtn, .aBtn, .sBtn, .dBtn {
+            position: fixed;
+            background-color: rgba(0, 50, 167, 0.5);
+            outline: 5px solid cyan;
+            outline-offset: 5px;
+            width: 10vh;
+            height: 10vh;
+            border-radius: 50%;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .wBtn {
+            left: 15vw;
+            top: 30vh;
+        }
+
+        .aBtn {
+            left: 5vw;
+            top: 50vh;
+        }
+
+        .sBtn {
+            left: 15vw;
+            top: 50vh;
+        }
+
+        .dBtn {
+            left: 25vw;
+            top: 50vh;
+        }
+
+        .auBtn, .alBtn, .adBtn, .arBtn {
+            position: fixed;
+            background-color: rgba(255, 0, 0, 0.5);
+            outline: 5px solid red;
+            outline-offset: 5px;
+            width: 10vh;
+            height: 10vh;
+            border-radius: 50%;
+        }
+
+        .auBtn {
+            right: 15vw;
+            top: 30vh;
+        }
+
+        .alBtn {
+            right: 5vw;
+            top: 50vh;
+        }
+
+        .adBtn {
+            right: 15vw;
+            top: 50vh;
+        }
+
+        .arBtn {
+            right: 25vw;
+            top: 50vh;
+        }
     </style>
 </head>
 <body>
@@ -141,6 +203,45 @@
             "7": [32,16],
             "8": [48,16],
         };
+
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+        if (isMobile) {
+            console.log("Mobile OS Detected");
+            const [wBtn,aBtn,sBtn,dBtn] = [document.createElement('button'),document.createElement('button'),document.createElement('button'),document.createElement('button')];
+            wBtn.className = 'wBtn';
+            wBtn.dataset.key = 'keyW';
+            aBtn.className = 'aBtn';
+            aBtn.dataset.key = 'keyA';
+            sBtn.className = 'sBtn';
+            sBtn.dataset.key = 'keyS';
+            dBtn.className = 'dBtn';
+            dBtn.dataset.key = 'keyD';
+
+            const [auBtn,alBtn,adBtn,arBtn] = [document.createElement('button'),document.createElement('button'),document.createElement('button'),document.createElement('button')];
+            auBtn.className = 'auBtn';
+            auBtn.dataset.key = 'ArrowUp';
+            alBtn.className = 'alBtn';
+            alBtn.dataset.key = 'ArrowLeft';
+            adBtn.className = 'adBtn';
+            adBtn.dataset.key = 'ArrowDown';
+            arBtn.className = 'arBtn';
+            arBtn.dataset.key = 'ArrowRight';
+            
+            [wBtn,aBtn,sBtn,dBtn,auBtn,alBtn,adBtn,arBtn].map(btn => document.body.appendChild(btn));
+            document.querySelectorAll('button[data-key]').forEach(btn => {
+                btn.addEventListener('pointerdown',function(e) {
+                    e.preventDefault();
+                    emulateKey(btn.dataset.key);
+                });
+
+                btn.addEventListener('pointerup',function(e) {
+                    e.preventDefault();
+                    emulateKeyLift(btn.dataset.key);
+                });
+            });
+        }
+
 
         function tick() {
             if(players.red.hp <= 0) {
@@ -395,6 +496,8 @@
             debug[1] = false;
         });
 
+        window.onpointer
+
         function destroy() {
             setInterval(() => {
                 for(let x = 0; x <= canvas.width; x += 10) {
@@ -432,6 +535,22 @@
 
             ctx.fillText(`Loser: ${result.lose}`,canvas.width/2, 140);
             ctx.strokeText(`Loser: ${result.lose}`,canvas.width/2, 140);
+        }
+
+        function emulateKey(keyCode) {
+            pressedKeys.add(keyCode.toUpperCase());
+        }
+
+        function emulateKeyLift(keyCode) {
+            pressedKeys.delete(keyCode);
+
+            if(keyCode === 'KeyS') {
+                sworded[1] = false;
+            } else if(keyCode === 'ArrowDown') {
+                sworded[0] = false;
+            } else if(keyCode === 'KeyT') {
+                debug[1] = false;
+            }
         }
 
         tick();
